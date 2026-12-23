@@ -43,6 +43,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+  # GitHub turns off a public repo's schedule after 60 days without a commit; turning it on again each day resets that.
+  keep-alive:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/daily.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
   deploy:
     needs: build
     runs-on: ubuntu-latest
